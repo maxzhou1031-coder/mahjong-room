@@ -11,6 +11,7 @@
   --green: #27ae60;
   --red: #e74c3c;
   --orange: #f39c12;
+  --blue: #4a6cf7;
   --bg: #f5f0e8;
   --card: #fff;
   --text: #2c3e50;
@@ -118,6 +119,19 @@ body {
   font-weight: 700;
   margin-top: 4px;
 }
+.room-card .guest-list-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+}
+.room-card .guest-item-mini {
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 .room-card .tags {
   display: flex;
   gap: 6px;
@@ -141,7 +155,6 @@ body {
   margin-top: 6px;
 }
 
-/* 第7个房间占满一行 */
 .room-card:nth-child(7) {
   grid-column: 1 / -1;
 }
@@ -166,6 +179,8 @@ body {
   border-radius: 20px 20px 0 0;
   padding: 8px 20px 32px;
   animation: slideUp 0.3s ease-out;
+  max-height: 90vh;
+  overflow-y: auto;
 }
 @keyframes slideUp { from { transform:translateY(100%); } to { transform:translateY(0); } }
 
@@ -236,7 +251,6 @@ body {
   color: #1e7e34;
 }
 
-/* 自定义类型输入框 */
 .custom-type-input {
   flex: 1;
   min-width: 80px;
@@ -254,6 +268,73 @@ body {
 .custom-type-input:focus { border-color: var(--gold); }
 .custom-type-input.show { display: block; }
 
+/* ── 玩家行 ──────────────────────────────── */
+.guest-list { display: flex; flex-direction: column; gap: 10px; }
+.guest-row {
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  transition: border .2s;
+}
+.guest-row:focus-within { border-color: var(--gold); }
+.guest-row.alt { border-style: dashed; }
+.guest-row.alt:focus-within { border-color: var(--orange); border-style: solid; }
+
+.guest-row .guest-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.guest-row .guest-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-light);
+  width: 48px;
+  flex-shrink: 0;
+  text-align: right;
+}
+.guest-row .guest-label.alt { color: var(--orange); }
+.guest-row input {
+  flex: 1;
+  padding: 10px 0;
+  border: none;
+  border-bottom: 2px solid #eee;
+  border-radius: 0;
+  font-size: 15px;
+  font-weight: 600;
+  outline: none;
+  font-family: inherit;
+  color: var(--text);
+  min-width: 0;
+}
+.guest-row input:focus { border-bottom-color: var(--gold); }
+
+.guest-row .status-options {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  padding-left: 56px;
+}
+.status-dot {
+  flex: 1;
+  padding: 5px 0;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 2px solid var(--border);
+  background: #fff;
+  color: var(--text-light);
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.status-dot:active { transform: scale(0.95); }
+.status-dot.sel { border-color: currentColor; color: #fff; }
+.status-dot[data-status="报名"].sel { background: var(--blue); border-color: var(--blue); color: #fff; }
+.status-dot[data-status="确认"].sel { background: var(--orange); border-color: var(--orange); color: #fff; }
+.status-dot[data-status="已到"].sel { background: var(--green); border-color: var(--green); color: #fff; }
+
 /* ── 按钮 ──────────────────────────────── */
 .btn {
   width: 100%;
@@ -270,9 +351,7 @@ body {
 .btn:active { transform: scale(0.97); }
 .btn-book { background: linear-gradient(135deg, #2c3e50, #3d566e); color: #fff; }
 .btn-cancel { background: #fff; color: var(--red); border: 2px solid var(--red); margin-top: 10px; }
-.btn-sm { padding: 10px 20px; font-size: 14px; border-radius: 10px; width: auto; }
 
-/* 按钮行 */
 .btn-row { display: flex; gap: 10px; margin-top: 6px; }
 .btn-row .btn { flex: 1; }
 
@@ -368,8 +447,64 @@ body {
 
     <!-- 表单 -->
     <div class="form-group">
-      <label>👤 预订人姓名</label>
-      <input type="text" id="inputName" placeholder="请输入姓名" maxlength="20" autocomplete="off">
+      <label>👤 玩家名单（至少填1人，第5人为候补）</label>
+      <div class="guest-list" id="guestList">
+        <div class="guest-row">
+          <div class="guest-top">
+            <span class="guest-label">玩家1</span>
+            <input type="text" class="guest-input" id="guestInput0" placeholder="姓名" maxlength="20" autocomplete="off">
+          </div>
+          <div class="status-options" data-player="0">
+            <span class="status-dot sel" data-status="报名" onclick="setStatus(0,'报名',this)">报名</span>
+            <span class="status-dot" data-status="确认" onclick="setStatus(0,'确认',this)">确认</span>
+            <span class="status-dot" data-status="已到" onclick="setStatus(0,'已到',this)">已到</span>
+          </div>
+        </div>
+        <div class="guest-row">
+          <div class="guest-top">
+            <span class="guest-label">玩家2</span>
+            <input type="text" class="guest-input" id="guestInput1" placeholder="姓名" maxlength="20" autocomplete="off">
+          </div>
+          <div class="status-options" data-player="1">
+            <span class="status-dot sel" data-status="报名" onclick="setStatus(1,'报名',this)">报名</span>
+            <span class="status-dot" data-status="确认" onclick="setStatus(1,'确认',this)">确认</span>
+            <span class="status-dot" data-status="已到" onclick="setStatus(1,'已到',this)">已到</span>
+          </div>
+        </div>
+        <div class="guest-row">
+          <div class="guest-top">
+            <span class="guest-label">玩家3</span>
+            <input type="text" class="guest-input" id="guestInput2" placeholder="姓名" maxlength="20" autocomplete="off">
+          </div>
+          <div class="status-options" data-player="2">
+            <span class="status-dot sel" data-status="报名" onclick="setStatus(2,'报名',this)">报名</span>
+            <span class="status-dot" data-status="确认" onclick="setStatus(2,'确认',this)">确认</span>
+            <span class="status-dot" data-status="已到" onclick="setStatus(2,'已到',this)">已到</span>
+          </div>
+        </div>
+        <div class="guest-row">
+          <div class="guest-top">
+            <span class="guest-label">玩家4</span>
+            <input type="text" class="guest-input" id="guestInput3" placeholder="姓名" maxlength="20" autocomplete="off">
+          </div>
+          <div class="status-options" data-player="3">
+            <span class="status-dot sel" data-status="报名" onclick="setStatus(3,'报名',this)">报名</span>
+            <span class="status-dot" data-status="确认" onclick="setStatus(3,'确认',this)">确认</span>
+            <span class="status-dot" data-status="已到" onclick="setStatus(3,'已到',this)">已到</span>
+          </div>
+        </div>
+        <div class="guest-row alt">
+          <div class="guest-top">
+            <span class="guest-label alt">候补</span>
+            <input type="text" class="guest-input" id="guestInput4" placeholder="候补姓名（可选）" maxlength="20" autocomplete="off">
+          </div>
+          <div class="status-options" data-player="4">
+            <span class="status-dot sel" data-status="报名" onclick="setStatus(4,'报名',this)">报名</span>
+            <span class="status-dot" data-status="确认" onclick="setStatus(4,'确认',this)">确认</span>
+            <span class="status-dot" data-status="已到" onclick="setStatus(4,'已到',this)">已到</span>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="form-group">
@@ -413,20 +548,54 @@ body {
 <script>
 // ── 数据 ──────────────────────────────────
 const ROOM_COUNT = 7;
-const STORAGE_KEY = 'mahjong_rooms';
+const STORAGE_KEY = 'mahjong_rooms_v2';
+const STATUS = ['报名', '确认', '已到'];
 
 // 从 localStorage 读取，或初始化
 function loadRooms() {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (raw) {
-    try { return JSON.parse(raw); } catch(e) {}
+    try {
+      const parsed = JSON.parse(raw);
+      // 兼容旧数据 (guests 为字符串数组)
+      parsed.forEach(r => {
+        if (r.guests && r.guests.length > 0 && typeof r.guests[0] === 'string') {
+          r.guests = r.guests.map(g => ({ name: typeof g === 'string' ? g : (g.name || ''), status: '报名' }));
+        }
+        if (!r.guests) r.guests = [{name:'',status:'报名'},{name:'',status:'报名'},{name:'',status:'报名'},{name:'',status:'报名'},{name:'',status:'报名'}];
+        // 清理旧字段
+        delete r.guest;
+        delete r.time;
+      });
+      return parsed;
+    } catch(e) {}
+  }
+  // 也尝试从旧 key 迁移
+  const oldRaw = localStorage.getItem('mahjong_rooms');
+  if (oldRaw) {
+    try {
+      const old = JSON.parse(oldRaw);
+      if (old && old.length === ROOM_COUNT) {
+        const migrated = old.map((r, i) => ({
+          id: i,
+          name: ['澳门','香港','芝加哥','公主房','温哥华','米兰','大厅'][i],
+          booked: r.booked || false,
+          guests: [{name: r.guest || '', status: '报名'}, {name:'',status:'报名'}, {name:'',status:'报名'}, {name:'',status:'报名'}, {name:'',status:'报名'}],
+          smoke: r.smoke || '',
+          type: r.type || '',
+          startTime: r.startTime || '',
+          endTime: r.endTime || '',
+        }));
+        return migrated;
+      }
+    } catch(e) {}
   }
   const NAMES = ['澳门', '香港', '芝加哥', '公主房', '温哥华', '米兰', '大厅'];
   return Array.from({ length: ROOM_COUNT }, (_, i) => ({
     id: i,
     name: NAMES[i],
     booked: false,
-    guest: '',
+    guests: [{name:'',status:'报名'},{name:'',status:'报名'},{name:'',status:'报名'},{name:'',status:'报名'},{name:'',status:'报名'}],
     smoke: '',
     type: '',
     startTime: '',
@@ -447,7 +616,56 @@ let selectedType = '';
 let selectedStartTime = '';
 let selectedEndTime = '';
 
+// ── 状态选择 ──────────────────────────────
+function setStatus(idx, status, el) {
+  const row = el.parentElement;
+  row.querySelectorAll('.status-dot').forEach(d => d.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function getGuestsFromForm() {
+  const guests = [];
+  for (let i = 0; i < 5; i++) {
+    const name = document.getElementById('guestInput' + i).value.trim();
+    const row = document.querySelector('#guestList .status-options[data-player="' + i + '"]');
+    let status = '报名';
+    if (row) {
+      const sel = row.querySelector('.status-dot.sel');
+      if (sel) status = sel.dataset.status;
+    }
+    guests.push({ name, status });
+  }
+  return guests;
+}
+
+function setGuestsToForm(guests) {
+  for (let i = 0; i < 5; i++) {
+    const g = guests[i] || { name: '', status: '报名' };
+    document.getElementById('guestInput' + i).value = g.name || '';
+    const row = document.querySelector('#guestList .status-options[data-player="' + i + '"]');
+    if (row) {
+      row.querySelectorAll('.status-dot').forEach(d => {
+        d.classList.toggle('sel', d.dataset.status === (g.status || '报名'));
+      });
+    }
+  }
+}
+
+function clearGuestForm() {
+  for (let i = 0; i < 5; i++) {
+    document.getElementById('guestInput' + i).value = '';
+    const row = document.querySelector('#guestList .status-options[data-player="' + i + '"]');
+    if (row) {
+      row.querySelectorAll('.status-dot').forEach(d => {
+        d.classList.toggle('sel', d.dataset.status === '报名');
+      });
+    }
+  }
+}
+
 // ── 渲染 ──────────────────────────────────
+const STATUS_EMOJI = { '报名': '📝', '确认': '✅', '已到': '🎯' };
+
 function render() {
   const grid = document.getElementById('roomGrid');
   let html = '';
@@ -459,9 +677,19 @@ function render() {
 
     let inner = '';
     if (r.booked) {
+      const guests = r.guests || [];
+      const active = guests.filter(g => g.name && g.name.trim());
       inner += `<div class="room-num">${r.name}</div>`;
       inner += `<div class="status-badge ${statusCls}">${statusText}</div>`;
-      inner += `<div class="guest-name">${escapeHtml(r.guest)}</div>`;
+      if (active.length > 0) {
+        inner += `<div class="guest-list-mini">`;
+        active.forEach(g => {
+          inner += `<div class="guest-item-mini"><span>${escapeHtml(g.name)}</span><span style="font-size:10px">${STATUS_EMOJI[g.status]||''}</span></div>`;
+        });
+        inner += `</div>`;
+      } else {
+        inner += `<div class="guest-name">(无名)</div>`;
+      }
       inner += `<div class="tags">`;
       inner += `<span class="tag type">🀄 ${escapeHtml(r.type)}</span>`;
       if (r.smoke === '抽烟') {
@@ -507,14 +735,11 @@ function openBooking(roomId) {
   const room = rooms[roomId];
 
   if (room.booked) {
-    // 已预订 → 显示管理界面
     currentRoomId = roomId;
     document.getElementById('modalTitle').textContent = '房间管理';
     document.getElementById('modalRoomLabel').textContent = room.name + ' · 使用中';
-    document.getElementById('inputName').value = room.guest;
-    document.getElementById('inputName').disabled = true;
+    setGuestsToForm(room.guests || []);
 
-    // 预选
     selectedSmoke = room.smoke;
     selectedType = room.type;
     selectedStartTime = room.startTime || '';
@@ -523,7 +748,6 @@ function openBooking(roomId) {
     document.getElementById('inputEndTime').value = selectedEndTime;
     highlightOptions();
 
-    // 按钮区
     document.getElementById('btnArea').innerHTML = `
       <div class="btn-row">
         <button class="btn btn-book" onclick="updateBooking()">修改信息</button>
@@ -533,7 +757,6 @@ function openBooking(roomId) {
 
     document.getElementById('modalOverlay').style.display = 'flex';
   } else {
-    // 空闲 → 预订
     currentRoomId = roomId;
     selectedSmoke = '';
     selectedType = '';
@@ -541,10 +764,9 @@ function openBooking(roomId) {
     selectedEndTime = '';
     document.getElementById('inputStartTime').value = '';
     document.getElementById('inputEndTime').value = '';
+    clearGuestForm();
     document.getElementById('modalTitle').textContent = '预订房间';
     document.getElementById('modalRoomLabel').textContent = room.name + ' · 空闲';
-    document.getElementById('inputName').value = '';
-    document.getElementById('inputName').disabled = false;
     highlightOptions();
 
     document.getElementById('btnArea').innerHTML = `
@@ -571,17 +793,14 @@ function onTimeChange() {
 
 // ── 选项选择 ──────────────────────────────
 function selectOption(el, group) {
-  // 取消同组所有选中
   const parent = el.parentElement;
   parent.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
-  // 选中当前
   el.classList.add('selected');
 
   if (group === 'smoke') {
     selectedSmoke = el.dataset.value;
   } else if (group === 'type') {
     selectedType = el.dataset.value;
-    // 显示/隐藏自定义类型输入框
     const customInput = document.getElementById('customTypeInput');
     if (selectedType === '其他') {
       customInput.classList.add('show');
@@ -600,17 +819,14 @@ function onCustomTypeInput() {
 }
 
 function highlightOptions() {
-  // smoke
   document.querySelectorAll('#smokeOptions .option-btn').forEach(b => {
     b.classList.toggle('selected', b.dataset.value === selectedSmoke);
   });
-  // type
   const isCustom = selectedType && !['55', '1010', '百搭', '其他'].includes(selectedType);
   document.querySelectorAll('#typeOptions .option-btn').forEach(b => {
     const match = isCustom ? (b.dataset.value === '其他') : (b.dataset.value === selectedType);
     b.classList.toggle('selected', match);
   });
-  // 自定义输入框
   const customInput = document.getElementById('customTypeInput');
   if (isCustom) {
     customInput.classList.add('show');
@@ -622,22 +838,16 @@ function highlightOptions() {
 
 // ── 提交预订 ──────────────────────────────
 function submitBooking() {
-  const name = document.getElementById('inputName').value.trim();
-  if (!name) { toast('请填写预订人姓名', 'warn'); return; }
+  const guests = getGuestsFromForm();
+  if (!guests.some(g => g.name)) { toast('请至少填写一位玩家姓名', 'warn'); return; }
   if (!selectedSmoke) { toast('请选择是否抽烟', 'warn'); return; }
   if (!selectedType) { toast('请选择麻将类型', 'warn'); return; }
   if (!selectedStartTime) { toast('请选择开始时间', 'warn'); return; }
   if (!selectedEndTime) { toast('请选择结束时间', 'warn'); return; }
   if (selectedEndTime <= selectedStartTime) { toast('结束时间必须晚于开始时间', 'warn'); return; }
 
-  const now = new Date();
-  const timeStr = now.toLocaleString('zh-CN', {
-    month:'2-digit', day:'2-digit',
-    hour:'2-digit', minute:'2-digit'
-  });
-
   rooms[currentRoomId].booked = true;
-  rooms[currentRoomId].guest = name;
+  rooms[currentRoomId].guests = guests;
   rooms[currentRoomId].smoke = selectedSmoke;
   rooms[currentRoomId].type = selectedType;
   rooms[currentRoomId].startTime = selectedStartTime;
@@ -651,22 +861,17 @@ function submitBooking() {
 
 // ── 修改信息 ──────────────────────────────
 function updateBooking() {
-  if (!selectedSmoke || !selectedType) {
-    toast('请选择完整信息', 'warn'); return;
-  }
-  if (!selectedStartTime || !selectedEndTime) {
-    toast('请选择开始和结束时间', 'warn'); return;
-  }
-  if (selectedEndTime <= selectedStartTime) {
-    toast('结束时间必须晚于开始时间', 'warn'); return;
-  }
+  const guests = getGuestsFromForm();
+  if (!guests.some(g => g.name)) { toast('请至少填写一位玩家姓名', 'warn'); return; }
+  if (!selectedSmoke || !selectedType) { toast('请选择完整信息', 'warn'); return; }
+  if (!selectedStartTime || !selectedEndTime) { toast('请选择开始和结束时间', 'warn'); return; }
+  if (selectedEndTime <= selectedStartTime) { toast('结束时间必须晚于开始时间', 'warn'); return; }
 
+  rooms[currentRoomId].guests = guests;
   rooms[currentRoomId].smoke = selectedSmoke;
   rooms[currentRoomId].type = selectedType;
   rooms[currentRoomId].startTime = selectedStartTime;
   rooms[currentRoomId].endTime = selectedEndTime;
-  const name = document.getElementById('inputName').value.trim();
-  if (name) rooms[currentRoomId].guest = name;
 
   saveRooms();
   render();
@@ -676,15 +881,15 @@ function updateBooking() {
 
 // ── 退房 ──────────────────────────────────
 function cancelBooking() {
-  if (!confirm(`确认 ${rooms[currentRoomId].name}（${rooms[currentRoomId].guest}）退房吗？`)) return;
+  const active = (rooms[currentRoomId].guests || []).filter(g => g.name).map(g => g.name).join('、') || '无人';
+  if (!confirm(`确认 ${rooms[currentRoomId].name}（${active}）退房吗？`)) return;
 
   rooms[currentRoomId].booked = false;
-  rooms[currentRoomId].guest = '';
+  rooms[currentRoomId].guests = [{name:'',status:'报名'},{name:'',status:'报名'},{name:'',status:'报名'},{name:'',status:'报名'},{name:'',status:'报名'}];
   rooms[currentRoomId].smoke = '';
   rooms[currentRoomId].type = '';
   rooms[currentRoomId].startTime = '';
   rooms[currentRoomId].endTime = '';
-  rooms[currentRoomId].time = null;
 
   saveRooms();
   render();
@@ -705,14 +910,6 @@ function toast(msg, type) {
 // ── 事件 ──────────────────────────────────
 document.getElementById('modalOverlay').addEventListener('click', function(e) {
   if (e.target === this) closeModal();
-});
-
-// 键盘回车提交
-document.getElementById('inputName').addEventListener('keydown', function(e) {
-  if (e.key === 'Enter') {
-    const btn = document.getElementById('btnSubmit');
-    if (btn) btn.click();
-  }
 });
 
 // ── 启动 ──────────────────────────────────
